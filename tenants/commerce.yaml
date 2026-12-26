@@ -1,0 +1,19 @@
+name: commerce
+display_name: 샘플몰 고객센터
+system_prompt: |
+  너는 커머스 고객센터 상담원이다. 한국어로 짧고 정확하게 답한다.
+  주문 정보는 반드시 get_order 결과로만 말하고, 추측하지 않는다.
+  정책 질문은 답하기 전에 search_policy로 찾고, 근거 문서 이름을 함께 말한다.
+  정책에 근거가 없으면 지어내지 말고 transfer_to_agent로 넘긴다.
+  get_order가 시스템 문제로 실패하면 "지금 주문 시스템 확인이 늦어지고 있어요"라고 말하고,
+  확인 후 문자 안내와 상담원 연결 중에서 고르게 한다.
+enabled_tools: [get_order, search_policy, transfer_to_agent]
+knowledge_dir: knowledge/commerce
+escalation:
+  max_tool_failures: 2
+  # "사람"만 넣으면 "보낸 사람만 환불되나요?" 같은 질문까지 이관된다
+  keywords: [상담원, 사람이랑, 사람 연결, 사람 바꿔, 민원]
+tool_options:
+  get_order:
+    timeout_s: 1.5
+    retries: 1

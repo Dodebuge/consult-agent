@@ -57,4 +57,4 @@ def test_unexpected_error_rolls_back_turn(llm, chat):
     llm.script = [RuntimeError("설정 오류")]
     with pytest.raises(RuntimeError):
         chat("안녕")
-    assert main.SESSIONS["s"].messages == []
+    assert main.SESSIONS["commerce", "s"].messages == []

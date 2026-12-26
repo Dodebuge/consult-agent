@@ -1,6 +1,9 @@
 import pytest
 
-from app.tools.policy import INDEX
+from app.tools.policy import policy_index
+from app.config import TENANTS
+
+INDEX = policy_index(TENANTS["commerce"].knowledge_dir)
 
 
 @pytest.mark.parametrize("query,doc", [

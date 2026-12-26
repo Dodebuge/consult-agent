@@ -3,6 +3,7 @@ import time
 import pytest
 from conftest import call, text
 
+from app.config import TENANTS
 from app.tools.registry import run_tool
 from app.tools.resilience import CircuitBreaker, call_guarded
 
@@ -46,9 +47,9 @@ def test_breaker_opens_then_recovers():
 
 def test_business_error_does_not_open_breaker():
     for _ in range(5):
-        ok, out = run_tool("get_order", {"order_id": "999"})
+        ok, out = run_tool("get_order", {"order_id": "999"}, TENANTS["commerce"])
         assert not ok and "LookupError" in out["error"]
-    assert run_tool("get_order", {"order_id": "123"})[0]
+    assert run_tool("get_order", {"order_id": "123"}, TENANTS["commerce"])[0]
 
 
 def test_chat_survives_dead_order_api(llm, chat, monkeypatch):

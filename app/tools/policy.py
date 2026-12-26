@@ -1,10 +1,9 @@
+from functools import lru_cache
 from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
 from app.tools.registry import tool
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load_chunks(folder: Path) -> list[dict]:
@@ -38,7 +37,7 @@ class PolicyIndex:
                 for s, c in ranked if s > 0]
 
 
-INDEX = PolicyIndex(ROOT / "knowledge/commerce")
+policy_index = lru_cache(PolicyIndex)  # 폴더마다 한 번만 만든다
 
 
 @tool(
@@ -47,7 +46,8 @@ INDEX = PolicyIndex(ROOT / "knowledge/commerce")
                  "답변에는 근거 문서(doc)를 함께 말한다. 결과가 질문과 무관할 수 있으니 내용을 확인한다."),
     input_schema={"type": "object",
                   "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    needs_tenant=True,
 )
-def search_policy(query: str) -> dict:
-    hits = INDEX.search(query)
+def search_policy(query: str, tenant) -> dict:
+    hits = policy_index(tenant.knowledge_dir).search(query)
     return {"hits": hits} if hits else {"hits": [], "note": "관련 정책 없음"}

@@ -25,7 +25,7 @@ def main():
     for _ in range(args.runs):
         t0 = time.perf_counter()
         try:
-            out = chat(ChatIn(session_id=uuid.uuid4().hex, message="주문 123 환불돼요?"))
+            out = chat(ChatIn(tenant="commerce", session_id=uuid.uuid4().hex, message="주문 123 환불돼요?"))
         except Exception as e:
             broken.append(repr(e))
             continue

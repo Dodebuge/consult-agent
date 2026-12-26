@@ -16,8 +16,6 @@ from data.seed import DB
         "properties": {"order_id": {"type": "string", "description": "주문 번호, 예: 123"}},
         "required": ["order_id"],
     },
-    timeout_s=1.5,
-    retries=1,
 )
 def get_order(order_id: str) -> dict:
     inject_fault()
