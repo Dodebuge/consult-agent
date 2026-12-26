@@ -2,10 +2,13 @@ import os
 from types import SimpleNamespace as NS
 
 import pytest
+from fastapi.testclient import TestClient
 
 os.environ.setdefault("LLM_MODEL", "fake-model")
 
-from app import agent  # noqa: E402
+from app import agent, main  # noqa: E402
+from app.tools.registry import TOOLS  # noqa: E402
+from app.tools.resilience import CircuitBreaker  # noqa: E402
 from data import seed  # noqa: E402
 
 
@@ -18,8 +21,10 @@ def call(name, _id="t1", **args):
 
 
 @pytest.fixture(autouse=True)
-def db():
+def clean_state():
     seed.seed()
+    for t in TOOLS.values():
+        t["breaker"] = CircuitBreaker()
 
 
 @pytest.fixture
@@ -36,3 +41,15 @@ def llm(monkeypatch):
 
     monkeypatch.setattr(agent, "client", NS(messages=NS(create=create)))
     return fake
+
+
+@pytest.fixture
+def chat():
+    main.SESSIONS.clear()
+    client = TestClient(main.app)
+
+    def send(message, **extra):
+        r = client.post("/chat", json={"session_id": "s", "message": message, **extra})
+        assert r.status_code == 200, r.text
+        return r.json()
+    return send

@@ -4,23 +4,10 @@ import anthropic
 import httpx2
 import pytest
 from conftest import call, text
-from fastapi.testclient import TestClient
 
 from app import main
 from app.agent import FALLBACK, MAX_STEPS
 from app.tools.orders import get_order
-
-
-@pytest.fixture
-def chat():
-    main.SESSIONS.clear()
-    client = TestClient(main.app)
-
-    def send(message, **extra):
-        r = client.post("/chat", json={"session_id": "s", "message": message, **extra})
-        assert r.status_code == 200, r.text
-        return r.json()
-    return send
 
 
 def last_result(llm):

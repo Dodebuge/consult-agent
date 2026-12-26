@@ -3,6 +3,7 @@ import sqlite3
 from contextlib import closing
 
 from app.tools.registry import tool
+from app.tools.resilience import inject_fault
 from data.seed import DB
 
 
@@ -15,8 +16,11 @@ from data.seed import DB
         "properties": {"order_id": {"type": "string", "description": "주문 번호, 예: 123"}},
         "required": ["order_id"],
     },
+    timeout_s=1.5,
+    retries=1,
 )
 def get_order(order_id: str) -> dict:
+    inject_fault()
     with closing(sqlite3.connect(DB)) as con:
         con.row_factory = sqlite3.Row
         row = con.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,)).fetchone()
