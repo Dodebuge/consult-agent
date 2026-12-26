@@ -27,13 +27,22 @@
 
 ## 실행
 
-Python 3.11 이상이 필요합니다. 아래는 Git Bash 기준이고, macOS·Linux에서는 `.venv/bin/activate`를 씁니다.
+### 필요한 것
+
+- Python 3.11 이상
+- Claude API 크레딧 (테스트만 돌릴 때는 필요 없음). 다음 중 하나로 준비합니다.
+  - **claude.ai Max 이상 구독(Max, Ultra, Team):** 매달 포함된 API 크레딧을 claude.ai의 Settings → Billing에서 Console 조직에 연결해 받습니다. 새 구독은 7일 뒤부터 받을 수 있습니다. ([안내](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers))
+  - **그 외(Free, Pro, Enterprise):** 구독에 API 크레딧이 없으므로 [Console](https://platform.claude.com/buy_credits)에서 따로 구매합니다.
+
+### 설치와 실행
+
+아래는 Git Bash 기준이고, macOS·Linux에서는 `.venv/bin/activate`를 씁니다.
 
 ```bash
 python -m venv .venv
 source .venv/Scripts/activate
 pip install -r requirements.txt
-cp .env.example .env            # ANTHROPIC_API_KEY를 채운다
+cp .env.example .env            # ANTHROPIC_API_KEY를 채운다. ant auth login으로 로그인했다면 그 줄을 지운다
 python -m data.seed             # 배송일이 오늘 기준이라 며칠 지나면 다시 실행
 uvicorn app.main:app --reload
 ```
