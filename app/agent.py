@@ -3,6 +3,7 @@ import time
 
 import anthropic
 
+from app.tools.escalation import transfer_to_agent
 from app.tools.registry import run_tool
 
 # SDK 기본 타임아웃은 10분이라 상담용으로 줄인다.
@@ -62,6 +63,7 @@ def _loop(messages, system, model, tools, trace) -> str:
 
 def _fallback(messages: list, trace: list, reason: str) -> str:
     trace.append({"kind": "fallback", "reason": reason})
+    transfer_to_agent(reason=reason, summary="자동 이관")  # 연결해 준다고 말했으니 실제로 넘긴다
     messages.append({"role": "assistant", "content": FALLBACK})
     return FALLBACK
 
